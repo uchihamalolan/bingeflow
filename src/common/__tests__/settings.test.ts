@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "bun:test";
+
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import { DEFAULT_ENABLED_DOMAINS, loadSettings, saveSettings, type Settings } from "../settings";

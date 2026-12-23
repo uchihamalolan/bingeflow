@@ -6,7 +6,7 @@ Welcome to the **BingeFlow** developer guide! This document provides a comprehen
 
 ## 🏗️ Architecture & Extension Boundaries
 
-BingeFlow is built on top of the [WXT](https://wxt.dev/) Web Extension framework using **SolidJS**, **TypeScript**, **UnoCSS**, and **pnpm**.
+BingeFlow is built on top of the [WXT](https://wxt.dev/) Web Extension framework using **SolidJS**, **TypeScript**, **UnoCSS**, and **Bun**.
 
 Because browser extensions run across isolated execution environments, BingeFlow is partitioned into four primary layers:
 
@@ -44,12 +44,11 @@ Because browser extensions run across isolated execution environments, BingeFlow
 ```
 bingeflow/
 ├── wxt.config.ts                 # WXT configuration & shared extension manifest rules
-├── configs/                      # Tool configurations (UnoCSS, Oxlint, Oxfmt, Vitest)
+├── bunfig.toml                   # Bun configuration (test, lint, fmt)
+├── configs/                      # Tool configurations (UnoCSS, Bun test preload)
 │   ├── uno.config.ts             # UnoCSS shortcuts & styling presets
-│   ├── oxlint.config.ts          # Oxlint configuration
-│   ├── oxfmt.config.ts           # Oxfmt configuration
-│   └── vitest.config.ts          # Vitest testing configuration
-├── decisions.md                  # Architectural Decision Records (ADRs)
+│   └── test-preload.ts           # Bun test preload (SolidJS, UnoCSS stub, fakeBrowser)
+├── docs/                         # Project documentation (DECISIONS.md, DEVELOPMENT.md, etc.)
 └── src/
     ├── common/                   # Shared types, helpers, components, & platform metadata
     │   ├── platforms.ts          # Registered streaming platforms & selector definitions
@@ -97,24 +96,23 @@ bingeflow/
 
 ### Prerequisites
 
-- **Node.js** (v18 or higher recommended)
-- **pnpm** package manager
+- **Bun** (1.5+ recommended)
 
 ### Workflows
 
 ```bash
 # 1. Install dependencies
-pnpm install
+bun install
 
 # 2. Start dev server for Google Chrome (launches Chrome automatically with unpacked extension)
-pnpm run dev
+bun run dev
 
 # 3. Start dev server for Mozilla Firefox
-pnpm run dev:firefox
+bun run dev:firefox
 
 # 4. Production builds
-pnpm run build          # Outputs to .output/chrome-mv3
-pnpm run build:firefox  # Outputs to .output/firefox-mv3
+bun run build          # Outputs to .output/chrome-mv3
+bun run build:firefox  # Outputs to .output/firefox-mv3
 ```
 
 ---
@@ -125,13 +123,16 @@ Always run linting, formatting, and typechecking commands before creating a Pull
 
 ```bash
 # Code formatting check & auto-fix
-pnpm run fmt
+bun run fmt
 
-# Code linting & type-check (oxlint type aware linting)
-pnpm run lint
+# Code linting & type-check (bun lint type-aware linting)
+bun run lint
+
+# Type check
+bun run check
 
 # Run unit tests
-pnpm test
+bun run test
 ```
 
 ---
@@ -155,7 +156,7 @@ pnpm test
    };
    ```
 3. If necessary, update the `StreamingPlatform` union type in `src/common/platforms.ts`.
-4. Run `pnpm lint` and `pnpm test` to verify your changes.
+4. Run `bun run lint` and `bun run test` to verify your changes.
 
 ### 2. Modifying Extension Settings or Shortcuts
 

@@ -43,19 +43,20 @@ _Note: For Firefox, load the Firefox-mv3 unpacked build via `about:debugging#/ru
 
 ## 🛠️ Development & Building (Technical)
 
-This project is built using the **WXT** framework, **SolidJS**, **TypeScript**, and **UnoCSS**, with **pnpm** as the package manager. Tooling configurations are organized under the `configs/` directory (`uno.config.ts`, `oxlint.config.ts`, `oxfmt.config.ts`, `vitest.config.ts`).
+This project is built using the **WXT** framework, **SolidJS**, **TypeScript**, and **UnoCSS**, with **Bun** for package management, linting, formatting, type checking, and testing. Tooling is configured in `bunfig.toml` and `configs/` (`uno.config.ts`, `test-preload.ts`).
 
-- **Developer Blueprint**: For codebase architecture, directory structure, developer recipes, and engineering guidelines, see [DEVELOPMENT.md](DEVELOPMENT.md).
-- **Architecture Decision Records**: For technical trade-offs and design choices, see [DECISIONS.md](DECISIONS.md).
+- **Developer Blueprint**: For codebase architecture, directory structure, developer recipes, and engineering guidelines, see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+- **Architecture Decision Records**: For technical trade-offs and design choices, see [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ### Quick Commands
 
 ```bash
-pnpm install     # Install dependencies
-pnpm run dev     # Start WXT dev server (Chrome unpacked)
-pnpm run lint    # Check code quality with Oxlint
-pnpm run fmt     # Format code with Oxfmt
-pnpm test        # Run Vitest unit & component test suite
+bun install       # Install dependencies
+bun run dev       # Start WXT dev server (Chrome unpacked)
+bun run lint      # Check code quality with bun lint
+bun run fmt       # Format code with bun fmt
+bun run check     # Type check with bun check
+bun run test      # Run unit & component test suite with bun test
 ```
 
 ### Netflix Custom Seeking Architecture

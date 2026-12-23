@@ -31,7 +31,11 @@ release
 coverage
 
 # ai generated
-docs
+/docs/ai.md
+/docs/beyond.md
+/docs/eval.md
+/docs/JD.md
 TODO.md
 
 .env*
+.vitest/

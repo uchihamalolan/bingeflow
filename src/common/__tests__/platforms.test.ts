@@ -1,6 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 
-import { PLATFORMS, detectConfig, getPlatformBehaviors, getPlatformShortcuts } from "../platforms";
+import { detectConfig, getPlatformBehaviors, getPlatformShortcuts, PLATFORMS } from "../platforms";
 
 describe("platforms utils", () => {
   describe("detectConfig", () => {

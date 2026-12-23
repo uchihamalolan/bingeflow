@@ -1,6 +1,7 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
+
 import { cleanup, render } from "@solidjs/testing-library";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import { saveSettings } from "@/common/settings";

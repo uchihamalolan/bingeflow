@@ -9,25 +9,27 @@ export function usePopupSettings() {
   const [settings, setSettings] = createSignal<Settings | null>(null);
   const [currentDomain, setCurrentDomain] = createSignal<string | null>(null);
 
-  onMount(async () => {
-    await theme.init();
-    const loaded = await loadSettings();
-    setSettings(loaded);
+  onMount(() => {
+    void (async () => {
+      await theme.init();
+      const loaded = await loadSettings();
+      setSettings(loaded);
 
-    const tab = await getCurrentTab();
-    if (tab?.url) {
-      try {
-        const url = new URL(tab.url);
-        if (url.protocol === "http:" || url.protocol === "https:") {
-          const domain = getTopLevelDomain(url.hostname);
-          if (domain) {
-            setCurrentDomain(domain);
+      const tab = await getCurrentTab();
+      if (tab?.url) {
+        try {
+          const url = new URL(tab.url);
+          if (url.protocol === "http:" || url.protocol === "https:") {
+            const domain = getTopLevelDomain(url.hostname);
+            if (domain) {
+              setCurrentDomain(domain);
+            }
           }
+        } catch {
+          // Ignored for non-standard URLs
         }
-      } catch {
-        // Ignored for non-standard URLs
       }
-    }
+    })();
   });
 
   const isEnabled = () => {

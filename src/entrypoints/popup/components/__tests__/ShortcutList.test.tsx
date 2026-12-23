@@ -1,5 +1,6 @@
+import { afterEach, describe, expect, it } from "bun:test";
+
 import { cleanup, render } from "@solidjs/testing-library";
-import { afterEach, describe, expect, it } from "vitest";
 
 import { DEFAULT_VIDEO_CONTROLS } from "@/common/video-controls";
 

@@ -1,7 +1,10 @@
-import { defu } from "defu";
-
 import { getSyncStorage, setSyncStorage } from "./browser";
-import { DEFAULT_VIDEO_CONTROLS, type VideoControlsConfig } from "./video-controls";
+import {
+  DEFAULT_GAMEPAD_BINDINGS,
+  DEFAULT_KEY_BINDINGS,
+  DEFAULT_VIDEO_CONTROLS,
+  type VideoControlsConfig,
+} from "./video-controls";
 
 export type Settings = {
   videoControls: VideoControlsConfig;
@@ -17,11 +20,26 @@ export const DEFAULT_ENABLED_DOMAINS = [
 
 const STORAGE_KEY = "bingeflow.settings";
 
+function mergeVideoControls(raw?: Partial<VideoControlsConfig>): VideoControlsConfig {
+  return {
+    ...DEFAULT_VIDEO_CONTROLS,
+    ...raw,
+    keyBindings: {
+      ...DEFAULT_KEY_BINDINGS,
+      ...raw?.keyBindings,
+    },
+    gamepadBindings: {
+      ...DEFAULT_GAMEPAD_BINDINGS,
+      ...raw?.gamepadBindings,
+    },
+  };
+}
+
 export async function loadSettings(): Promise<Settings> {
   const raw = await getSyncStorage<Partial<Settings>>(STORAGE_KEY);
 
   return {
-    videoControls: defu(raw?.videoControls, DEFAULT_VIDEO_CONTROLS),
+    videoControls: mergeVideoControls(raw?.videoControls),
     enabledDomains: Array.isArray(raw?.enabledDomains)
       ? raw.enabledDomains
       : DEFAULT_ENABLED_DOMAINS,

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "bun:test";
 
 import type { PlatformManager } from "../../platform/platform-manager";
 import type { VideoManager } from "../../video/video-manager";

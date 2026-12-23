@@ -1,4 +1,4 @@
-import { type Command, type VideoCommand, VIDEO_COMMANDS } from "@/common/commands";
+import { type Command, VIDEO_COMMANDS, type VideoCommand } from "@/common/commands";
 
 import type { PlatformManager } from "../platform/platform-manager";
 import type { VideoManager } from "../video/video-manager";

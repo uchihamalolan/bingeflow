@@ -35,8 +35,8 @@ const rateUrl = import.meta.env.FIREFOX
 export default function App() {
   const { saveStatus, handleVideoControlsChange } = useSettingsSave();
 
-  onMount(async () => {
-    await Promise.all([theme.init(), settings.init()]);
+  onMount(() => {
+    void Promise.all([theme.init(), settings.init()]);
   });
 
   return (

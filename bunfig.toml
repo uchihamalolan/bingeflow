@@ -1,0 +1,15 @@
+[test]
+preload = ["./configs/test-preload.ts"]
+environment = "happy-dom"
+
+[lint]
+typeAware = true
+typeCheck = true
+
+[lint.rules]
+
+[fmt]
+semi = true
+printWidth = 100
+sortImports = true
+sortTailwindcss = true

@@ -6,11 +6,11 @@ This repository is a Google Chrome and Firefox extension named **BingeFlow** (fo
 
 ## 🛠️ Tech Stack & Tooling
 
-- **Runtime & Package Manager**: [pnpm](https://pnpm.io/) (utilizes `pnpm-lock.yaml` for lockfiles, run scripts with `pnpm`).
+- **Runtime & Package Manager**: [Bun](https://bun.com/) (utilizes `bun.lock` for lockfiles, run scripts with `bun`).
 - **Framework**: [SolidJS](https://www.solidjs.com/) (uses TSX and SolidJS signals/stores for UI components).
 - **Bundler**: [WXT](https://wxt.dev/) (Next-gen Web Extension Framework built on Vite).
-- **Testing**: [Vitest](https://vitest.dev/) with Solid Testing Library and User Event simulation.
-- **Linter & Formatter**: [Biome](https://biomejs.dev/) + [Oxlint](https://oxc.rs/) & [Oxfmt](https://oxc.rs/) (configured under `configs/`).
+- **Testing**: `bun test` with Solid Testing Library, User Event simulation, and `happy-dom` (configured in `bunfig.toml` and `configs/test-preload.ts`).
+- **Linter, Formatter & Type Checker**: Built-in `bun lint`, `bun fmt`, and `bun check` (configured in `bunfig.toml`).
 - **Styling**: [UnoCSS](https://unocss.dev/) + [Open Props](https://open-props.style/) design tokens + [Catppuccin](https://catppuccin.com/) color palette.
 - **Language**: TypeScript.
 
@@ -19,7 +19,8 @@ This repository is a Google Chrome and Firefox extension named **BingeFlow** (fo
 ## 📁 Key Directories & Architecture
 
 - **`wxt.config.ts`**: The source of truth for WXT configuration and shared extension manifest options.
-- **`configs/`**: Tool configuration directory containing `uno.config.ts`, `oxlint.config.ts`, `oxfmt.config.ts`, and `vitest.config.ts`.
+- **`bunfig.toml`**: Configuration for `bun test`, `bun lint`, and `bun fmt`.
+- **`configs/`**: Tool configuration directory containing `uno.config.ts` and `test-preload.ts`.
 - **`src/common/`**: Shared platform definitions, browser extension API wrappers, settings schema, commands, gamepad bindings, and reusable UI components:
   - `platforms.ts`: Defines supported streaming platforms, URL match patterns, and skip selectors.
   - `browser.ts`: Encapsulated wrapper functions for `browser.storage` and `browser.tabs`.
@@ -46,16 +47,17 @@ This repository is a Google Chrome and Firefox extension named **BingeFlow** (fo
 
 - **Lint & Format Checks**: Always run lint/fmt checks before declaring a task complete.
   ```bash
-  pnpm run lint  # Runs lint & oxlint checks
-  pnpm run fmt   # Automatically formats code with Biome / oxfmt
+  bun run lint       # Runs bun lint with type-aware checks
+  bun run fmt        # Automatically formats code with bun fmt
+  bun run fmt:check  # Verifies formatting without writing
   ```
-- **Typechecking**: Always run TypeScript typechecking to verify there are no compilation errors:
+- **Typechecking**: Always run typechecking to verify there are no compilation errors:
   ```bash
-  ./node_modules/.bin/tsc --noEmit
+  bun run check
   ```
 - **Automated Unit Testing**: Always verify existing and new tests pass before completing tasks:
   ```bash
-  pnpm test
+  bun run test
   ```
 
 ### 2. SolidJS Component Styling & Best Practices
@@ -110,7 +112,7 @@ This repository is a Google Chrome and Firefox extension named **BingeFlow** (fo
      },
    };
    ```
-3. Run `pnpm lint` and `pnpm test` to verify integration.
+3. Run `bun run lint` and `bun run test` to verify integration.
 
 ### 5. Extension API & Shadow DOM Scoping
 
@@ -125,14 +127,14 @@ This repository is a Google Chrome and Firefox extension named **BingeFlow** (fo
 
 ## 💻 Common Commands
 
-| Command                            | Action                                                    |
-| ---------------------------------- | --------------------------------------------------------- |
-| `pnpm install`                     | Installs dependencies                                     |
-| `pnpm run dev`                     | Starts WXT dev server targeting Chrome MV3                |
-| `pnpm run dev:firefox`             | Starts WXT dev server targeting Firefox MV3               |
-| `pnpm run build`                   | Builds production package under `.output/chrome-mv3`      |
-| `pnpm run build:firefox`           | Builds production package under `.output/firefox-mv3`     |
-| `pnpm run lint`                    | Runs code linting & type checks                           |
-| `pnpm run fmt`                     | Formats codebase using Biome / oxfmt                      |
-| `pnpm test`                        | Runs Vitest unit & component test suite                   |
-| `./node_modules/.bin/tsc --noEmit` | Checks TypeScript type correctness without emitting files |
+| Command                 | Action                                                |
+| ----------------------- | ----------------------------------------------------- |
+| `bun install`           | Installs dependencies                                 |
+| `bun run dev`           | Starts WXT dev server targeting Chrome MV3            |
+| `bun run dev:firefox`   | Starts WXT dev server targeting Firefox MV3           |
+| `bun run build`         | Builds production package under `.output/chrome-mv3`  |
+| `bun run build:firefox` | Builds production package under `.output/firefox-mv3` |
+| `bun run lint`          | Runs `bun lint` with type-aware checks                |
+| `bun run fmt`           | Formats codebase using `bun fmt`                      |
+| `bun run check`         | Checks TypeScript type correctness with `bun check`   |
+| `bun run test`          | Runs `bun test` unit & component test suite           |

@@ -1,11 +1,5 @@
 export type VideoCommand =
-  | "seekBack"
-  | "seekFwd"
-  | "speedDown"
-  | "speedUp"
-  | "resetSpeed"
-  | "toggleOverlay"
-  | "togglePlay";
+  "seekBack" | "seekFwd" | "speedDown" | "speedUp" | "resetSpeed" | "toggleOverlay" | "togglePlay";
 
 export type PlatformCommand = "skip" | "next";
 
