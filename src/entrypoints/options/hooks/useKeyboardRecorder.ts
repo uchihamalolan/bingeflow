@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 import type { VideoControlsConfig } from "@/common/video-controls";
 
@@ -33,12 +33,11 @@ export function useKeyboardRecorder({ onchange }: Props) {
     setActiveRebindKey(null);
   };
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("keydown", handleKeydown, true);
-  });
-
-  onCleanup(() => {
-    window.removeEventListener("keydown", handleKeydown, true);
+    return () => {
+      window.removeEventListener("keydown", handleKeydown, true);
+    };
   });
 
   return {

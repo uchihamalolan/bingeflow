@@ -1,16 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, renderHook, waitFor } from "@solidjs/testing-library";
 import { fakeBrowser } from "wxt/testing/fake-browser";
+
+import { loadSettings } from "@/common/settings";
 
 import { settings } from "../../store/settings";
 import { useSettingsSave } from "../useSettingsSave";
-
-function TestComponent(props: { onHookReady: (hook: any) => void }) {
-  const hook = useSettingsSave();
-  props.onHookReady(hook);
-  return null;
-}
 
 describe("useSettingsSave hook", () => {
   beforeEach(() => {
@@ -24,24 +20,16 @@ describe("useSettingsSave hook", () => {
   it("should update video controls and trigger save status", async () => {
     await settings.init();
 
-    let hookRef: any;
-    render(() => (
-      <TestComponent
-        onHookReady={(h) => {
-          hookRef = h;
-        }}
-      />
-    ));
+    const { result } = renderHook(useSettingsSave);
 
-    expect(hookRef.saveStatus()).toBe("idle");
+    expect(result.saveStatus()).toBe("idle");
 
-    hookRef.handleVideoControlsChange((controls: any) => {
+    result.handleVideoControlsChange((controls) => {
       controls.seekSeconds = 12;
     });
 
-    await new Promise((r) => setTimeout(r, 50));
-
+    await waitFor(() => expect(result.saveStatus()).toBe("success"));
     expect(settings.current?.videoControls.seekSeconds).toBe(12);
-    expect(hookRef.saveStatus()).toBe("success");
+    expect((await loadSettings()).videoControls.seekSeconds).toBe(12);
   });
 });

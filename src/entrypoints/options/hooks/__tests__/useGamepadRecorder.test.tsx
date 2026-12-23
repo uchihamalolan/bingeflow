@@ -1,14 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, renderHook } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 
 import { useGamepadRecorder } from "../useGamepadRecorder";
-
-function TestComponent(props: { onchange: any; onHookReady?: (hook: any) => void }) {
-  const hook = useGamepadRecorder({ onchange: props.onchange });
-  props.onHookReady?.(hook);
-  return null;
-}
 
 describe("useGamepadRecorder hook", () => {
   afterEach(() => {
@@ -17,25 +12,18 @@ describe("useGamepadRecorder hook", () => {
 
   it("should initialize with null active key and clear on Escape", () => {
     const handleChange = vi.fn();
-    let hookRef: any;
+    const { result } = renderHook(() => useGamepadRecorder({ onchange: handleChange }));
 
-    render(() => (
-      <TestComponent
-        onchange={handleChange}
-        onHookReady={(h) => {
-          hookRef = h;
-        }}
-      />
-    ));
+    expect(result.activeRebindKey()).toBeNull();
 
-    expect(hookRef.activeRebindKey()).toBeNull();
-
-    hookRef.setActiveRebindKey("seekBack");
-    expect(hookRef.activeRebindKey()).toBe("seekBack");
+    result.setActiveRebindKey("seekBack");
+    flush();
+    expect(result.activeRebindKey()).toBe("seekBack");
 
     const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
     window.dispatchEvent(event);
+    flush();
 
-    expect(hookRef.activeRebindKey()).toBeNull();
+    expect(result.activeRebindKey()).toBeNull();
   });
 });

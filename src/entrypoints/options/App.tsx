@@ -1,4 +1,4 @@
-import { onMount, Show } from "solid-js";
+import { onSettled, Show } from "solid-js";
 
 import { getMessage } from "@/common/browser";
 import Toast from "@/common/components/Toast";
@@ -35,7 +35,7 @@ const rateUrl = import.meta.env.FIREFOX
 export default function App() {
   const { saveStatus, handleVideoControlsChange } = useSettingsSave();
 
-  onMount(() => {
+  onSettled(() => {
     void Promise.all([theme.init(), settings.init()]);
   });
 

@@ -33,10 +33,13 @@ export const setLocalStorage = async <T>(key: string, value: T): Promise<void> =
   await browser.storage.local.set({ [key]: value });
 };
 
-export const getMessage = (key: any, substitutions?: string | string[]): string => {
+export const getMessage = (
+  key: Parameters<typeof browser.i18n.getMessage>[0],
+  substitutions?: string | string[],
+): string => {
   try {
-    return browser.i18n?.getMessage?.(key, substitutions) ?? String(key);
+    return browser.i18n?.getMessage?.(key, substitutions) ?? key;
   } catch {
-    return String(key);
+    return key;
   }
 };

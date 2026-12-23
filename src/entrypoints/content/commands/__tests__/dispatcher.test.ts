@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "bun:test";
 
-import type { PlatformManager } from "../../platform/platform-manager";
-import type { VideoManager } from "../../video/video-manager";
 import { CommandDispatcher } from "../dispatcher";
 
 describe("CommandDispatcher", () => {
-  let mockVideoManager: VideoManager;
-  let mockPlatformManager: PlatformManager;
   let dispatcher: CommandDispatcher;
   let videoExecuteSpy: ReturnType<typeof vi.fn>;
   let platformExecuteSpy: ReturnType<typeof vi.fn>;
@@ -15,17 +11,9 @@ describe("CommandDispatcher", () => {
     videoExecuteSpy = vi.fn();
     platformExecuteSpy = vi.fn();
 
-    mockVideoManager = {
-      execute: videoExecuteSpy,
-    } as any;
-
-    mockPlatformManager = {
-      execute: platformExecuteSpy,
-    } as any;
-
     dispatcher = new CommandDispatcher({
-      videoManager: mockVideoManager,
-      platformManager: mockPlatformManager,
+      videoManager: { execute: videoExecuteSpy },
+      platformManager: { execute: platformExecuteSpy },
     });
   });
 

@@ -5,16 +5,16 @@ import type { PlatformManager } from "../platform/platform-manager";
 import type { VideoManager } from "../video/video-manager";
 
 interface Props {
-  dispatcher: CommandDispatcher;
-  videoManager: VideoManager;
-  platformManager: PlatformManager;
+  dispatcher: Pick<CommandDispatcher, "executeCommand">;
+  videoManager: Pick<VideoManager, "hasActiveVideo" | "getConfig">;
+  platformManager: Pick<PlatformManager, "getCommandForKey">;
   platformShortcuts: Set<string>;
 }
 
 export class KeyboardListener {
-  private dispatcher: CommandDispatcher;
-  private videoManager: VideoManager;
-  private platformManager: PlatformManager;
+  private dispatcher: Props["dispatcher"];
+  private videoManager: Props["videoManager"];
+  private platformManager: Props["platformManager"];
   private platformShortcuts: Set<string>;
 
   constructor({ dispatcher, videoManager, platformManager, platformShortcuts }: Props) {

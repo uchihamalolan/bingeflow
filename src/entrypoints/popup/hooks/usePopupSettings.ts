@@ -1,4 +1,4 @@
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 import { getCurrentTab } from "@/common/browser";
 import { getTopLevelDomain, isDomainEnabled } from "@/common/domain";
@@ -9,7 +9,7 @@ export function usePopupSettings() {
   const [settings, setSettings] = createSignal<Settings | null>(null);
   const [currentDomain, setCurrentDomain] = createSignal<string | null>(null);
 
-  onMount(() => {
+  onSettled(() => {
     void (async () => {
       await theme.init();
       const loaded = await loadSettings();

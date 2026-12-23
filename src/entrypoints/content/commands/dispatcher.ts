@@ -4,13 +4,13 @@ import type { PlatformManager } from "../platform/platform-manager";
 import type { VideoManager } from "../video/video-manager";
 
 interface Props {
-  videoManager: VideoManager;
-  platformManager: PlatformManager;
+  videoManager: Pick<VideoManager, "execute">;
+  platformManager: Pick<PlatformManager, "execute">;
 }
 
 export class CommandDispatcher {
-  private videoManager: VideoManager;
-  private platformManager: PlatformManager;
+  private videoManager: Props["videoManager"];
+  private platformManager: Props["platformManager"];
 
   constructor({ videoManager, platformManager }: Props) {
     this.videoManager = videoManager;

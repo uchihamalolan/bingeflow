@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 
 import type { GamepadBindings, VideoControlsConfig } from "@/common/video-controls";
 
@@ -19,7 +19,7 @@ export function useGamepadRecorder({ onchange }: Props) {
     }
   };
 
-  onMount(() => {
+  onSettled(() => {
     window.addEventListener("keydown", handleKeydown, true);
 
     const checkGamepadInput = () => {
@@ -44,13 +44,13 @@ export function useGamepadRecorder({ onchange }: Props) {
     };
 
     pollId = requestAnimationFrame(checkGamepadInput);
-  });
 
-  onCleanup(() => {
-    window.removeEventListener("keydown", handleKeydown, true);
-    if (pollId !== null) {
-      cancelAnimationFrame(pollId);
-    }
+    return () => {
+      window.removeEventListener("keydown", handleKeydown, true);
+      if (pollId !== null) {
+        cancelAnimationFrame(pollId);
+      }
+    };
   });
 
   return {

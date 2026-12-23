@@ -7,8 +7,8 @@ import { NetflixVideoController } from "../netflix-video-controller";
 
 describe("Video Controllers", () => {
   let video: HTMLVideoElement;
-  let playSpy: ReturnType<typeof vi.fn>;
-  let pauseSpy: ReturnType<typeof vi.fn>;
+  let playSpy: ReturnType<typeof vi.fn<HTMLVideoElement["play"]>>;
+  let pauseSpy: ReturnType<typeof vi.fn<HTMLVideoElement["pause"]>>;
 
   beforeEach(() => {
     fakeBrowser.reset();
@@ -18,10 +18,10 @@ describe("Video Controllers", () => {
     Object.defineProperty(video, "currentTime", { value: 10, writable: true });
     Object.defineProperty(video, "paused", { value: true, writable: true });
     Object.defineProperty(video, "playbackRate", { value: 1.0, writable: true });
-    playSpy = vi.fn().mockResolvedValue(undefined);
-    pauseSpy = vi.fn();
-    video.play = playSpy as any;
-    video.pause = pauseSpy as any;
+    playSpy = vi.fn<HTMLVideoElement["play"]>().mockResolvedValue(undefined);
+    pauseSpy = vi.fn<HTMLVideoElement["pause"]>();
+    video.play = playSpy;
+    video.pause = pauseSpy;
     document.body.appendChild(video);
   });
 
@@ -96,15 +96,15 @@ describe("Video Controllers", () => {
 
     it("should dispatch bingeflow:netflix:seek event when seek is called", () => {
       const controller = new NetflixVideoController(video);
-      const eventSpy = vi.fn();
+      const eventSpy = vi.fn<(event: Event) => void>();
 
       window.addEventListener("bingeflow:netflix:seek", eventSpy);
       controller.seek(10);
 
       expect(eventSpy).toHaveBeenCalled();
-      const event = eventSpy.mock.calls[0][0] as CustomEvent;
-      const detail = JSON.parse(event.detail);
-      expect(detail.targetTimeMs).toBe(20000);
+      const event = eventSpy.mock.calls[0][0] as CustomEvent<string>;
+      const detail: unknown = JSON.parse(event.detail);
+      expect(detail).toEqual({ targetTimeMs: 20000 });
 
       window.removeEventListener("bingeflow:netflix:seek", eventSpy);
       controller.destroy();

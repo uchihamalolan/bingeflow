@@ -5,26 +5,20 @@ import { DEFAULT_VIDEO_CONTROLS } from "@/common/video-controls";
 import { KeyboardListener } from "../keyboard-listener";
 
 describe("KeyboardListener", () => {
-  let mockDispatcher: any;
-  let mockVideoManager: any;
-  let mockPlatformManager: any;
+  let executeCommand: ReturnType<typeof vi.fn>;
   let listener: KeyboardListener;
 
   beforeEach(() => {
     document.body.innerHTML = "";
-    mockDispatcher = { executeCommand: vi.fn() };
-    mockVideoManager = {
-      hasActiveVideo: vi.fn().mockReturnValue(true),
-      getConfig: vi.fn().mockReturnValue(DEFAULT_VIDEO_CONTROLS),
-    };
-    mockPlatformManager = {
-      getCommandForKey: vi.fn().mockReturnValue(null),
-    };
+    executeCommand = vi.fn();
 
     listener = new KeyboardListener({
-      dispatcher: mockDispatcher,
-      videoManager: mockVideoManager,
-      platformManager: mockPlatformManager,
+      dispatcher: { executeCommand },
+      videoManager: {
+        hasActiveVideo: () => true,
+        getConfig: () => DEFAULT_VIDEO_CONTROLS,
+      },
+      platformManager: { getCommandForKey: () => null },
       platformShortcuts: new Set(["s"]),
     });
   });
@@ -33,23 +27,23 @@ describe("KeyboardListener", () => {
     listener.start();
     const event = new KeyboardEvent("keydown", { key: "z", bubbles: true });
     document.dispatchEvent(event);
-    expect(mockDispatcher.executeCommand).toHaveBeenCalledWith("seekBack");
+    expect(executeCommand).toHaveBeenCalledWith("seekBack");
 
-    mockDispatcher.executeCommand.mockClear();
+    executeCommand.mockClear();
     listener.stop();
     document.dispatchEvent(event);
-    expect(mockDispatcher.executeCommand).not.toHaveBeenCalled();
+    expect(executeCommand).not.toHaveBeenCalled();
   });
 
   it("should ignore events with modifiers or repeat", () => {
     listener.start();
     const ctrlEvent = new KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true });
     document.dispatchEvent(ctrlEvent);
-    expect(mockDispatcher.executeCommand).not.toHaveBeenCalled();
+    expect(executeCommand).not.toHaveBeenCalled();
 
     const repeatEvent = new KeyboardEvent("keydown", { key: "z", repeat: true, bubbles: true });
     document.dispatchEvent(repeatEvent);
-    expect(mockDispatcher.executeCommand).not.toHaveBeenCalled();
+    expect(executeCommand).not.toHaveBeenCalled();
     listener.stop();
   });
 
@@ -61,7 +55,7 @@ describe("KeyboardListener", () => {
 
     const event = new KeyboardEvent("keydown", { key: "z", bubbles: true });
     input.dispatchEvent(event);
-    expect(mockDispatcher.executeCommand).not.toHaveBeenCalled();
+    expect(executeCommand).not.toHaveBeenCalled();
     listener.stop();
   });
 });

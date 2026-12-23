@@ -4,12 +4,12 @@ import type { GamepadBindings } from "@/common/video-controls";
 import type { CommandDispatcher } from "../commands/dispatcher";
 
 interface Props {
-  dispatcher: CommandDispatcher;
+  dispatcher: Pick<CommandDispatcher, "executeCommand">;
   getBindings: () => GamepadBindings;
 }
 
 export class GamepadListener {
-  private dispatcher: CommandDispatcher;
+  private dispatcher: Props["dispatcher"];
   private getBindings: () => GamepadBindings;
   private animationFrameId: number | null = null;
 

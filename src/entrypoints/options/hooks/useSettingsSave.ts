@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, flush, snapshot } from "solid-js";
 
 import { saveSettings } from "@/common/settings";
 import type { VideoControlsConfig } from "@/common/video-controls";
@@ -9,11 +9,11 @@ export function useSettingsSave() {
   const [saveStatus, setSaveStatus] = createSignal<"idle" | "success" | "error">("idle");
 
   const triggerSave = async () => {
-    if (!settings.current) return;
+    const current = settings.current;
+    if (!current) return;
 
     try {
-      const clone = JSON.parse(JSON.stringify(settings.current));
-      await saveSettings(clone);
+      await saveSettings(snapshot(current));
       setSaveStatus("success");
     } catch (error) {
       console.error("Failed to save settings:", error);
@@ -29,6 +29,8 @@ export function useSettingsSave() {
     settings.update((s) => {
       updater(s.videoControls);
     });
+    // Commit the batched store write before taking the snapshot for storage.
+    flush();
     void triggerSave();
   };
 

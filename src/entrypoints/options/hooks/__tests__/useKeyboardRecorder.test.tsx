@@ -1,14 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "bun:test";
 
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, renderHook } from "@solidjs/testing-library";
+import { flush } from "solid-js";
 
 import { useKeyboardRecorder } from "../useKeyboardRecorder";
-
-function TestComponent(props: { onchange: any; onHookReady?: (hook: any) => void }) {
-  const hook = useKeyboardRecorder({ onchange: props.onchange });
-  props.onHookReady?.(hook);
-  return null;
-}
 
 describe("useKeyboardRecorder hook", () => {
   afterEach(() => {
@@ -17,45 +12,31 @@ describe("useKeyboardRecorder hook", () => {
 
   it("should record pressed key and clear active rebind state", () => {
     const handleChange = vi.fn();
-    let hookRef: any;
+    const { result } = renderHook(() => useKeyboardRecorder({ onchange: handleChange }));
 
-    render(() => (
-      <TestComponent
-        onchange={handleChange}
-        onHookReady={(h) => {
-          hookRef = h;
-        }}
-      />
-    ));
-
-    hookRef.setActiveRebindKey("seekBack");
-    expect(hookRef.activeRebindKey()).toBe("seekBack");
+    result.setActiveRebindKey("seekBack");
+    flush();
+    expect(result.activeRebindKey()).toBe("seekBack");
 
     const event = new KeyboardEvent("keydown", { key: "a", bubbles: true });
     window.dispatchEvent(event);
+    flush();
 
     expect(handleChange).toHaveBeenCalled();
-    expect(hookRef.activeRebindKey()).toBeNull();
+    expect(result.activeRebindKey()).toBeNull();
   });
 
   it("should cancel active rebind state on Escape key", () => {
     const handleChange = vi.fn();
-    let hookRef: any;
+    const { result } = renderHook(() => useKeyboardRecorder({ onchange: handleChange }));
 
-    render(() => (
-      <TestComponent
-        onchange={handleChange}
-        onHookReady={(h) => {
-          hookRef = h;
-        }}
-      />
-    ));
-
-    hookRef.setActiveRebindKey("seekBack");
+    result.setActiveRebindKey("seekBack");
+    flush();
     const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true });
     window.dispatchEvent(event);
+    flush();
 
     expect(handleChange).not.toHaveBeenCalled();
-    expect(hookRef.activeRebindKey()).toBeNull();
+    expect(result.activeRebindKey()).toBeNull();
   });
 });

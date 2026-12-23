@@ -45,7 +45,7 @@ export const theme = {
     void setLocalStorage(THEME_KEY, newTheme);
   },
   toggle() {
-    let nextTheme: Theme = "system";
+    let nextTheme: Theme;
 
     if (current() === "system") {
       nextTheme = "latte";

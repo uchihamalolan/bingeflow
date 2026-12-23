@@ -5,13 +5,11 @@ import { DEFAULT_GAMEPAD_BINDINGS } from "@/common/video-controls";
 import { GamepadListener } from "../gamepad-listener";
 
 describe("GamepadListener", () => {
-  let mockDispatcher: any;
   let listener: GamepadListener;
 
   beforeEach(() => {
-    mockDispatcher = { executeCommand: vi.fn() };
     listener = new GamepadListener({
-      dispatcher: mockDispatcher,
+      dispatcher: { executeCommand: vi.fn() },
       getBindings: () => DEFAULT_GAMEPAD_BINDINGS,
     });
   });

@@ -1,5 +1,5 @@
+import solidPlugin from "@solidjs/vite-plugin";
 import UnoCSS from "unocss/vite";
-import solidPlugin from "vite-plugin-solid";
 import { defineConfig } from "wxt";
 
 // See https://wxt.dev/api/config.html

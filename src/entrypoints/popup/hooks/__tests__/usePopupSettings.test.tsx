@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 
-import { cleanup, render } from "@solidjs/testing-library";
+import { cleanup, renderHook, waitFor } from "@solidjs/testing-library";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import * as browserUtils from "@/common/browser";
@@ -8,12 +8,6 @@ import { saveSettings } from "@/common/settings";
 import { DEFAULT_VIDEO_CONTROLS } from "@/common/video-controls";
 
 import { usePopupSettings } from "../usePopupSettings";
-
-function TestComponent(props: { onHookReady: (hook: any) => void }) {
-  const hook = usePopupSettings();
-  props.onHookReady(hook);
-  return null;
-}
 
 describe("usePopupSettings hook", () => {
   beforeEach(() => {
@@ -32,27 +26,32 @@ describe("usePopupSettings hook", () => {
 
     const tabSpy = vi.spyOn(browserUtils, "getCurrentTab").mockResolvedValue({
       id: 1,
+      index: 0,
+      windowId: 1,
+      groupId: -1,
+      lastAccessed: 0,
       url: "https://www.netflix.com/watch/123",
-    } as any);
+      active: true,
+      selected: true,
+      highlighted: true,
+      pinned: false,
+      incognito: false,
+      discarded: false,
+      autoDiscardable: true,
+      frozen: false,
+    });
 
-    let hookRef: any;
-    render(() => (
-      <TestComponent
-        onHookReady={(h) => {
-          hookRef = h;
-        }}
-      />
-    ));
+    try {
+      const { result } = renderHook(usePopupSettings);
 
-    await new Promise((r) => setTimeout(r, 50));
+      await waitFor(() => expect(result.currentDomain()).toBe("netflix.com"));
+      expect(result.settings()).not.toBeNull();
+      expect(result.isEnabled()).toBe(true);
 
-    expect(hookRef.settings()).not.toBeNull();
-    expect(hookRef.currentDomain()).toBe("netflix.com");
-    expect(hookRef.isEnabled()).toBe(true);
-
-    await hookRef.toggleEnabled(false);
-    expect(hookRef.isEnabled()).toBe(false);
-
-    tabSpy.mockRestore();
+      await result.toggleEnabled(false);
+      expect(result.isEnabled()).toBe(false);
+    } finally {
+      tabSpy.mockRestore();
+    }
   });
 });

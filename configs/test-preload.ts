@@ -1,7 +1,7 @@
 import { mock } from "bun:test";
 import { dirname, resolve } from "node:path";
 
-import { transformAsync } from "@babel/core";
+import { transform } from "@solidjs/compiler";
 import { plugin } from "bun";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
@@ -14,6 +14,14 @@ await mock.module("wxt/browser", () => ({
 plugin({
   name: "bingeflow-test-plugin",
   setup(build) {
+    // These tests run in a DOM even when Bun starts without --conditions=browser.
+    build.onResolve({ filter: /^solid-js$|^@solidjs\/web$/ }, ({ path }) => {
+      const packageDir = dirname(Bun.resolveSync(`${path}/package.json`, import.meta.dir));
+      return {
+        path: resolve(packageDir, path === "solid-js" ? "dist/solid.js" : "dist/web.js"),
+      };
+    });
+
     build.onResolve({ filter: /^virtual:uno\.css$/ }, () => ({
       path: "virtual:uno.css",
       namespace: "bingeflow-virtual",
@@ -39,19 +47,15 @@ plugin({
 
     build.onLoad({ filter: /\.(tsx|jsx)$/ }, async (args) => {
       const source = await Bun.file(args.path).text();
-      const result = await transformAsync(source, {
+      const result = transform(source, {
         filename: args.path,
-        presets: [
-          ["babel-preset-solid", { generate: "dom", hydratable: false }],
-          ["@babel/preset-typescript", { onlyRemoveTypeImports: false }],
-        ],
-        babelrc: false,
-        configFile: false,
+        generate: "dom",
+        hydratable: false,
       });
 
       return {
-        contents: result?.code ?? source,
-        loader: "js",
+        contents: result.code,
+        loader: args.path.endsWith(".tsx") ? "ts" : "js",
       };
     });
   },

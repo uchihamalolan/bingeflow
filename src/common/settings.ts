@@ -37,12 +37,13 @@ function mergeVideoControls(raw?: Partial<VideoControlsConfig>): VideoControlsCo
 
 export async function loadSettings(): Promise<Settings> {
   const raw = await getSyncStorage<Partial<Settings>>(STORAGE_KEY);
+  const enabledDomains = Array.isArray(raw?.enabledDomains)
+    ? raw.enabledDomains
+    : DEFAULT_ENABLED_DOMAINS;
 
   return {
     videoControls: mergeVideoControls(raw?.videoControls),
-    enabledDomains: Array.isArray(raw?.enabledDomains)
-      ? raw.enabledDomains
-      : DEFAULT_ENABLED_DOMAINS,
+    enabledDomains: [...enabledDomains],
   };
 }
 

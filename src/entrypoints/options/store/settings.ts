@@ -1,4 +1,4 @@
-import { createStore, produce } from "solid-js/store";
+import { createStore } from "solid-js";
 
 import { loadSettings, type Settings } from "@/common/settings";
 
@@ -10,16 +10,15 @@ export const settings = {
   },
   async init() {
     const val = await loadSettings();
-    setStore("current", val);
+    setStore((s) => {
+      s.current = val;
+    });
   },
   update(fn: (s: Settings) => void) {
     if (store.current) {
-      setStore(
-        "current",
-        produce((s) => {
-          if (s) fn(s);
-        }),
-      );
+      setStore((s) => {
+        if (s.current) fn(s.current);
+      });
     }
   },
 };
